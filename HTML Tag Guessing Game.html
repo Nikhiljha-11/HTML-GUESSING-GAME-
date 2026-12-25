@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Tag Quest — HTML Tag Guessing Game</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101522;
+      color: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #9aa5b7;
+      --line: rgba(195, 207, 228, .13);
+      --purple: #a78bfa;
+      --mint: #62e6c1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(116, 87, 220, .16), transparent 38%),
+        radial-gradient(ellipse at 90% 86%, rgba(36, 185, 157, .11), transparent 38%),
+        #101522;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { width: min(100%, 680px); }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 2px 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(167, 139, 250, .32);
+      border-radius: 13px;
+      color: var(--purple);
+      background: rgba(167, 139, 250, .1);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .brand-name { font-size: 14px; font-weight: 750; letter-spacing: .02em; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .restart {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #c4ccda;
+      background: rgba(255,255,255,.035);
+      font-size: 12px;
+      font-weight: 650;
+      transition: background .18s, border-color .18s;
+    }
+    .restart:hover { border-color: rgba(195, 207, 228, .3); background: rgba(255,255,255,.075); }
+
+    .game-card {
+      padding: clamp(22px, 5vw, 38px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(28, 36, 54, .96), rgba(22, 29, 44, .96));
+      box-shadow: 0 28px 80px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .stats {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 27px;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .stat-value { margin-top: 6px; font-size: 18px; font-weight: 750; }
+    .score .stat-value { color: var(--mint); }
+    .progress-wrap { margin-bottom: 30px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.08); }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8b75f6, #61e5c1);
+      transition: width .35s ease;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    h1 { margin: 12px 0 9px; font-size: clamp(25px, 5vw, 34px); letter-spacing: -.04em; }
+    .intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .clue {
+      margin: 25px 0 23px;
+      padding: 20px;
+      border: 1px solid rgba(167, 139, 250, .17);
+      border-radius: 15px;
+      background: rgba(167, 139, 250, .055);
+      color: #e0e4ee;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .clue-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #b6a5ff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .answer-form { display: flex; gap: 10px; }
+    .answer-input {
+      min-width: 0;
+      flex: 1;
+      padding: 14px 15px;
+      outline: none;
+      border: 1px solid rgba(195, 207, 228, .17);
+      border-radius: 11px;
+      color: #f5f7fb;
+      background: rgba(9, 13, 22, .45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .answer-input::placeholder { color: #687487; }
+    .answer-input:focus { border-color: rgba(167, 139, 250, .75); box-shadow: 0 0 0 3px rgba(167, 139, 250, .12); }
+    .answer-input:disabled { opacity: .6; }
+    .primary {
+      min-width: 112px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 11px;
+      color: #171329;
+      background: linear-gradient(135deg, #b5a2ff, #9b87f4);
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .15s, filter .15s;
+    }
+    .primary:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary:disabled { cursor: default; opacity: .55; }
+    .feedback {
+      min-height: 25px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .feedback.good { color: var(--mint); }
+    .feedback.bad { color: #ff9aab; }
+    .feedback code, .clue code, .complete code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #c9bcff;
+      background: rgba(167, 139, 250, .12);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .94em;
+    }
+    .footer-note { margin: 5px 2px 0; color: #778398; font-size: 11px; text-align: center; }
+    .complete { padding: 30px 0 12px; text-align: center; }
+    .complete-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 17px;
+      border: 1px solid rgba(98, 230, 193, .28);
+      border-radius: 18px;
+      color: var(--mint);
+      background: rgba(98, 230, 193, .09);
+      font-size: 25px;
+    }
+    .complete h1 { margin-bottom: 8px; }
+    .complete p { margin: 0 auto 22px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .complete .primary { min-height: 44px; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 480px) {
+      body { padding: 22px 13px; }
+      .game-card { border-radius: 18px; }
+      .answer-form { flex-direction: column; }
+      .primary { min-height: 46px; }
+      .clue { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">&lt;/&gt;</div>
+        <div>
+          <div class="brand-name">TAG QUEST</div>
+          <div class="brand-caption">A little HTML knowledge check</div>
+        </div>
+      </div>
+      <button class="restart" id="restart" type="button">↻ Restart</button>
+    </header>
+
+    <section class="game-card" aria-label="HTML tag guessing game">
+      <div id="game">
+        <div class="stats" aria-live="polite">
+          <div>
+            <div class="stat-label">Question</div>
+            <div class="stat-value" id="question-count">1 / 12</div>
+          </div>
+          <div class="score">
+            <div class="stat-label">Score</div>
+            <div class="stat-value" id="score">0</div>
+          </div>
+        </div>
+        <div class="progress-wrap" aria-label="Game progress">
+          <div class="progress-meta"><span>Progress</span><span id="progress-label">0 of 12 answered</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="eyebrow">Name that tag</div>
+        <h1>What HTML tag am I?</h1>
+        <p class="intro">Read the clue, then type the tag name. Angle brackets are optional.</p>
+        <div class="clue">
+          <span class="clue-label">Your clue</span>
+          <span id="clue"></span>
+        </div>
+        <form class="answer-form" id="answer-form">
+          <input class="answer-input" id="answer" type="text" placeholder="e.g. article" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your HTML tag guess">
+          <button class="primary" id="submit" type="submit">Check answer</button>
+        </form>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="answer-form">
+          <span></span>
+          <button class="primary" id="next" type="button" hidden>Next question →</button>
+        </div>
+      </div>
+
+      <div class="complete" id="complete" hidden>
+        <div class="complete-icon" aria-hidden="true">✓</div>
+        <div class="eyebrow" style="justify-content:center">Quest complete</div>
+        <h1>Nice work!</h1>
+        <p id="final-score"></p>
+        <button class="primary" id="play-again" type="button">Play again</button>
+      </div>
+    </section>
+    <p class="footer-note">12 tags. No pressure. Just you and the markup.</p>
+  </main>
+
+  <script>
+    (() => {
+      const questions = [
+        { tag: "article", clue: "I hold a self-contained piece of content that could stand on its own, like a news story or forum post." },
+        { tag: "nav", clue: "I group the major links that help people move around a site or page." },
+        { tag: "figure", clue: "I wrap self-contained media, such as an image or diagram, that is often paired with a caption." },
+        { tag: "figcaption", clue: "I provide a caption or legend for the media inside my parent." },
+        { tag: "blockquote", clue: "I mark a longer quotation brought in from another source." },
+        { tag: "time", clue: "I represent a date or time in a machine-readable way, often using a datetime attribute." },
+        { tag: "details", clue: "I create a disclosure widget that people can expand or collapse to reveal extra information." },
+        { tag: "summary", clue: "I provide the visible label that users activate to open or close a disclosure widget." },
+        { tag: "progress", clue: "I show how far a task has advanced toward completion." },
+        { tag: "meter", clue: "I display a value within a known range, like a rating or available storage level." },
+        { tag: "mark", clue: "I highlight a run of text because it is relevant in the current context, like a search match." },
+        { tag: "address", clue: "I provide contact information for the nearest article or page section." }
+      ];
+
+      const game = document.getElementById("game");
+      const complete = document.getElementById("complete");
+      const clue = document.getElementById("clue");
+      const answer = document.getElementById("answer");
+      const form = document.getElementById("answer-form");
+      const submit = document.getElementById("submit");
+      const next = document.getElementById("next");
+      const feedback = document.getElementById("feedback");
+      const scoreDisplay = document.getElementById("score");
+      const countDisplay = document.getElementById("question-count");
+      const progressLabel = document.getElementById("progress-label");
+      const progressBar = document.getElementById("progress-bar");
+      const progressFill = document.getElementById("progress-fill");
+      let order = [];
+      let position = 0;
+      let score = 0;
+      let answered = false;
+
+      function startGame() {
+        order = questions.map((_, index) => index);
+        position = 0;
+        score = 0;
+        answered = false;
+        game.hidden = false;
+        complete.hidden = true;
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const total = order.length;
+        const question = questions[order[position]];
+        clue.textContent = question.clue;
+        answer.value = "";
+        answer.disabled = false;
+        submit.disabled = false;
+        submit.textContent = "Check answer";
+        feedback.textContent = "";
+        feedback.className = "feedback";
+        next.hidden = true;
+        answered = false;
+        countDisplay.textContent = `${position + 1} / ${total}`;
+        scoreDisplay.textContent = `${score}`;
+        progressLabel.textContent = `${position} of ${total} answered`;
+        progressFill.style.width = `${(position / total) * 100}%`;
+        progressBar.setAttribute("aria-valuenow", `${position}`);
+        answer.focus();
+      }
+
+      function submitAnswer(event) {
+        event.preventDefault();
+        if (answered) return;
+        const guess = answer.value.trim().toLowerCase().replace(/^<\s*/, "").replace(/\s*\/?>$/, "");
+        if (!guess) {
+          feedback.textContent = "Type a tag guess first.";
+          feedback.className = "feedback bad";
+          answer.focus();
+          return;
+        }
+
+        const correctTag = questions[order[position]].tag;
+        answered = true;
+        answer.disabled = true;
+        submit.disabled = true;
+        if (guess === correctTag) {
+          score += 1;
+          scoreDisplay.textContent = `${score}`;
+          feedback.textContent = "That's it! You nailed the tag.";
+          feedback.className = "feedback good";
+        } else {
+          feedback.textContent = `Not quite — the answer is <${correctTag}>.`;
+          feedback.className = "feedback bad";
+        }
+        progressLabel.textContent = `${position + 1} of ${order.length} answered`;
+        progressFill.style.width = `${((position + 1) / order.length) * 100}%`;
+        progressBar.setAttribute("aria-valuenow", `${position + 1}`);
+        next.hidden = false;
+        next.textContent = position === order.length - 1 ? "See my results →" : "Next question →";
+        next.focus();
+      }
+
+      function advance() {
+        if (!answered) return;
+        position += 1;
+        if (position < order.length) {
+          showQuestion();
+          return;
+        }
+        game.hidden = true;
+        complete.hidden = false;
+        const percent = Math.round((score / order.length) * 100);
+        document.getElementById("final-score").innerHTML =
+          `You got <code>${score} out of ${order.length}</code> tags right (${percent}%). ${percent === 100 ? "Flawless markup!" : "Ready for another round?"}`;
+      }
+
+      form.addEventListener("submit", submitAnswer);
+      next.addEventListener("click", advance);
+      document.getElementById("restart").addEventListener("click", startGame);
+      document.getElementById("play-again").addEventListener("click", startGame);
+      startGame();
+    })();
+  </script>
+</body>
+</html>
